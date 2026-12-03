@@ -135,9 +135,9 @@ abstract class ZioJdbcUnderlyingContext[+Dialect <: SqlIdiom, +Naming <: NamingS
       blocking(withoutAutoCommit(
         f.exit.flatMap {
           case Success(value) =>
-            ZIO.succeed(env.get[Connection].commit()).as(value)
+            sqlEffect(env.get[Connection].commit()).as(value)
           case Failure(cause) =>
-            ZIO.succeed(env.get[Connection].rollback()).foldCauseZIO(
+            sqlEffect(env.get[Connection].rollback()).foldCauseZIO(
               rollbackFailCause => ZIO.failCause(cause ++ rollbackFailCause),
               _ => ZIO.failCause(cause)
             )
