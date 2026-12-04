@@ -76,7 +76,7 @@ object CompileBenchmarks {
 
     private def run(queries: Seq[String]): (State, Vector[Result]) = {
       val resources = extracted.get(project / Compile / resourceDirectory)
-      val available = (resources / "queries" * "*.scala").get.map(_.base).toSet
+      val available = (resources / "queries" * "*.scala").get().map(_.base).toSet
       check(queries.forall(available), s"Unknown queries: ${(queries.toSet -- available).mkString(", ")}")
       IO.delete(current)
       val selection = if (queries.isEmpty) "" else " -p query=" + queries.mkString(",")

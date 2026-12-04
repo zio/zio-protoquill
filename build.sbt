@@ -208,15 +208,15 @@ lazy val `quill-jdbc` =
 lazy val `quill-benchmarks` =
   (project in file("quill-benchmarks"))
     .enablePlugins(JmhPlugin)
-    .settings(commonSettings: _*)
+    .settings(commonSettings *)
     .settings(
       publish / skip := true,
       Test / unmanagedSourceDirectories += (Compile / resourceDirectory).value / "queries",
       Test / scalacOptions += "-Werror",
       // Compile fixtures during tests, but keep those classes out of measured compiler runs.
       Jmh / fullClasspath := {
-        val fixtureClasses = (Test / classDirectory).value
-        (Jmh / fullClasspath).value.filterNot(_.data == fixtureClasses)
+        val fixtureProducts = (Test / exportedProducts).value.map(_.data.id).toSet
+        (Jmh / fullClasspath).value.filterNot(entry => fixtureProducts(entry.data.id))
       },
       libraryDependencies += "org.scala-lang" %% "scala3-compiler" % scalaVersion.value
     )
