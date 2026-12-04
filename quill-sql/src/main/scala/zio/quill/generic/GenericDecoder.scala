@@ -318,12 +318,10 @@ object DecodeSum {
             // then go through the elementTypes and match the one that the rowClass refers to. Then decode it (i.e. recurse on the GenericDecoder with it)
             selectMatchingElementAndDecode[ElementTypes, ResultRow, Session, T](index, baseIndex, resultRow, session, rowTypeClassTag)(Type.of[ElementTypes])
           case None =>
-            // Technically this should be an error but if I make it into one, the user will have zero feedback as to what is going on and
-            // the output will be "Decoder could not be summoned during query execution". At least in this situation
-            // the user actually has actionable information on how to resolve the problem.
-            report.warning(s"Need a RowTyper for ${Format.TypeOf[T]}. Have you implemented a RowTyper for it? Otherwise the decoder will fail at runtime if this type is encountered")
-            val msg = Expr(s"Cannot summon RowTyper for type: ${Format.TypeOf[T]}")
-            FlattenData(Type.of[T], '{ throw new IllegalArgumentException($msg) }, '{ false }, 0)
+            report.throwError(
+              s"No decoder found for ${Format.TypeOf[T]}. To decode it as a sum type, define a RowTyper for it. " +
+                s"Otherwise define a decoder or a MappedEncoding for ${Format.TypeOf[T]}."
+            )
         }
     }
   }
