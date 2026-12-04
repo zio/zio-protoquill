@@ -22,17 +22,31 @@ object CompileBenchmarks {
     if (!condition) throw new MessageOnlyException(message)
 
   private def readResults(file: File): Vector[Result] = {
-    val JArray(rows) = Parser.parseFromString(IO.read(file)).get.toStandard
-    val results = rows.map { json =>
-      val JObject(row) = json
-      val JObject(params) = row("params")
-      val JString(query) = params("query")
-      val JObject(metric) = row("primaryMetric")
-      val JNumber(value) = metric("score")
-      val score = value.toDouble
-      check(metric("scoreUnit") == JString("ms/op") && java.lang.Double.isFinite(score) && score > 0,
-        s"Invalid result for $query in $file")
-      Result(query, score, comparedSettings.map(key => key -> row(key)).toMap)
+    val rows = Parser.parseFromString(IO.read(file)).get.toStandard match {
+      case JArray(values) => values
+      case other          => sys.error(s"Expected JSON array in $file, got $other")
+    }
+    val results = rows.map {
+      case JObject(row) =>
+        val query = row("params") match {
+          case JObject(params) => params("query") match {
+            case JString(value) => value
+            case other          => sys.error(s"Invalid query parameter in $file: $other")
+          }
+          case other => sys.error(s"Invalid params object in $file: $other")
+        }
+        val (score, unit) = row("primaryMetric") match {
+          case JObject(metric) => metric("score") match {
+            case JNumber(value) => (value.toDouble, metric("scoreUnit"))
+            case other          => sys.error(s"Invalid score for $query in $file: $other")
+          }
+          case other => sys.error(s"Invalid primaryMetric for $query in $file: $other")
+        }
+        check(unit == JString("ms/op") && java.lang.Double.isFinite(score) && score > 0,
+          s"Invalid result for $query in $file")
+        Result(query, score, comparedSettings.map(key => key -> row(key)).toMap)
+      case other =>
+        sys.error(s"Expected JSON object row in $file, got $other")
     }
     check(results.nonEmpty && results.map(_.query).distinct.size == results.size, s"Empty or duplicate results in $file")
     results
@@ -78,6 +92,7 @@ object CompileBenchmarks {
       val resources = extracted.get(project / Compile / resourceDirectory)
       val available = (resources / "queries" * "*.scala").get().map(_.base).toSet
       check(queries.forall(available), s"Unknown queries: ${(queries.toSet -- available).mkString(", ")}")
+      IO.createDirectory(directory)
       IO.delete(current)
       val selection = if (queries.isEmpty) "" else " -p query=" + queries.mkString(",")
       val arguments = s""" -foe true -rf json -rff "${current.getAbsolutePath}" .*CompileBenchmark.*$selection"""

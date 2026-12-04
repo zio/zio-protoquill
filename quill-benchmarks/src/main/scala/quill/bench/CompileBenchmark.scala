@@ -34,6 +34,8 @@ class CompileBenchmark {
 
   @Setup(Level.Trial)
   def setup(): Unit = {
+    require(getClass.getResource(s"/quill/bench/queries/$query.class") == null,
+      s"Precompiled fixture on classpath: $query")
     val input = getClass.getResourceAsStream(s"/queries/$query.scala")
     require(input != null, s"Unknown query: $query")
     directory = Files.createTempDirectory("quill-compile-")

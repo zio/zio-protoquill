@@ -25,9 +25,10 @@ Both runs use 100 warmups, 15 measurements, and 3 JVM forks per query.
 Keep the query fixtures, Scala compiler and machine conditions unchanged.
 
 To focus on specific queries, use `sbt 'benchBaseline OrderDetails,Revenue'`;
-`benchCompare` automatically runs the same selection. Results are saved in
-`quill-benchmarks/target/{baseline,current}.json`; another `benchBaseline` replaces the
-reference, and `clean` removes saved results.
+`benchCompare` automatically runs the same selection. Results are saved as
+`{baseline,current}.json` in `quill-benchmarks`'s `target` directory (the exact
+path is printed after each run); another `benchBaseline` replaces the reference,
+and `clean` removes saved results.
 
 To check compilation without running benchmarks: `sbt 'quill-benchmarks/test'`.
 

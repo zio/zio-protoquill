@@ -218,6 +218,10 @@ lazy val `quill-benchmarks` =
         val fixtureProducts = (Test / exportedProducts).value.map(_.data.id).toSet
         (Jmh / fullClasspath).value.filterNot(entry => fixtureProducts(entry.data.id))
       },
+      Jmh / fullClasspathAsJars := {
+        val fixtureJars = (Test / exportedProductJars).value.map(_.data.id).toSet
+        (Jmh / fullClasspathAsJars).value.filterNot(entry => fixtureJars(entry.data.id))
+      },
       libraryDependencies += "org.scala-lang" %% "scala3-compiler" % scalaVersion.value
     )
     .dependsOn(`quill-jdbc`)
