@@ -137,7 +137,7 @@ val filteredModules = {
 }
 
 val zioQuillVersion = "4.8.6+75-c331498a-SNAPSHOT"
-val zioVersion = "2.1.27"
+val zioVersion = "2.1.28"
 
 lazy val `quill` =
   (project in file("."))
