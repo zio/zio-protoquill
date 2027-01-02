@@ -256,7 +256,7 @@ lazy val `quill-jdbc-zio` =
       libraryDependencies ++= Seq(
         // Needed for PGObject in JsonExtensions but not necessary if user is not using postgres
         "org.postgresql" % "postgresql" % "42.7.15" % "provided",
-        "dev.zio" %% "zio-json" % "1.1.3"
+        "dev.zio" %% "zio-json" % "1.2.0"
       ),
       Test / runMain / fork := true,
       Test / fork := true,
